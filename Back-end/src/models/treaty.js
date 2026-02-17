@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const TreatySchema = new mongoose.Schema({
@@ -11,9 +10,9 @@ const TreatySchema = new mongoose.Schema({
     required: true,
   },
 
-  sharePercentage: Number,      // For quota share
-  retentionLimit: Number,       // For surplus
-  treatyLimit: Number,          // Max ceded
+  sharePercentage: Number,
+  retentionLimit: Number,
+  treatyLimit: Number,
   applicableLOBs: [String],
 
   effectiveFrom: Date,

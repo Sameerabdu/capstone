@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import './Navbar.css'
 
-function Navbar({setIsLoggedIn ,username}){
+function Navbar({logout ,username}){
       const navigate = useNavigate()
 const handleLogout = ()=>{
 localStorage.clear()
@@ -14,7 +14,7 @@ navigate("/")
             <h3>DashBoard</h3>
             <div className="nav-right">
                 <span>{username}</span>
-                < button className="logout-btn" onClick={handleLogout} >Logout</button>
+                < button className="logout-btn" onClick={logout} >Logout</button>
             </div>
         </div>
     ) 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useContext, useState } from 'react'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 // import './App.css'
@@ -16,15 +16,17 @@ import TreatyList from './Pages/Reinsurance/TreatyListy'
 import CreateTreaty from './Pages/Reinsurance/CreateTreaty'
 import AdminDashboard from './Pages/Admin/Admin_dashboard'
 import AdminUserManagement from './Pages/Admin/UserManagement'
+import { AuthContext } from './auth/authContext'
+
 
 function App() {
-   const [isLoggedIn, setIsLoggedIn] = useState(false);
+   const { isLoggedIn, logout } = useContext(AuthContext);
 
   return (
     <>
     
-     {!isLoggedIn? <LoginScreen  onLogin={() => setIsLoggedIn(true)}/> :(
-     <Layout  setIsLoggedIn={setIsLoggedIn}>
+     {!isLoggedIn? <LoginScreen/> :(
+     <Layout  setIsLoggedIn={logout}>
       <Routes>
           <Route path="/underwriter/dashboard" element={<Dashboard />} />
           <Route path="/policies" element={<Policies />} />

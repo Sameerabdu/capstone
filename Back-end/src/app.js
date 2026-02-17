@@ -8,6 +8,8 @@ import policyRoutes from "./routes/policyRoutes.js";
 import claimRoutes from "./routes/claimRoutes.js";
 import reinsuranceRoutes from "./routes/reinsuranceRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
+import reinsurerRoutes from "./routes/reinsurerRoutes.js";
+
 
 
 
@@ -20,6 +22,8 @@ app.use("/api/auth", authRoutes);
 app.use("/api/policy", policyRoutes);
 app.use("/api/claims", claimRoutes);
 app.use("/api/reinsurance", reinsuranceRoutes);
+app.use("/api/admin/reinsurer", reinsurerRoutes);
+
 
 
 

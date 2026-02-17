@@ -1,4 +1,4 @@
-// src/models/Claim.js
+
 import mongoose from "mongoose";
 
 const ClaimSchema = new mongoose.Schema({

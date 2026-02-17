@@ -19,9 +19,6 @@ const roleMenus = {
     ADMIN:[
         {label:"DashBoard",path:"/admin/dashboard"},
          {label:"User ManageMent",path:"/admin/user"},
-         {label:"System Config",path:""},
-         
-    
     ]
 
 }

@@ -1,24 +1,65 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import api from "../../api/api";
+import { useNavigate } from "react-router-dom";
 import "../pages.css";
 
 const CreateTreaty = () => {
+    const navigate = useNavigate();
   const [step, setStep] = useState(1);
+
+  const [reinsurers, setReinsurers] = useState([]);
 
   const [form, setForm] = useState({
     treatyName: "",
     treatyType: "",
-    reinsurer: "",
+    reinsurerCode: "",
     sharePercentage: "",
     retentionLimit: "",
     treatyLimit: "",
-    lob: "",
+    applicableLOBs: [],
     effectiveFrom: "",
     effectiveTo: "",
     status: "ACTIVE",
   });
+  
+
+
+
+
+  // Load reinsurers from backend
+  const loadReinsurers = async () => {
+    try {
+      const res = await api.get("/admin/reinsurer");
+      setReinsurers(res.data);
+    } catch (err) {
+      console.error("Failed to load reinsurers", err);
+    }
+  };
+
+  useEffect(() => {
+    loadReinsurers();
+  }, []);
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    // LOB as multiple comma separated → array
+    if (name === "applicableLOBs") {
+      setForm({ ...form, applicableLOBs: value.split(",") });
+    } else {
+      setForm({ ...form, [name]: value });
+    }
+  };
+
+  const submitTreaty = async () => {
+    try {
+      await api.post("/reinsurance/treaties", form);
+      alert("Treaty created successfully!");
+       navigate("/reinsurance/treaties");
+    } catch (err) {
+      console.error("Create treaty failed", err);
+      alert("Error: " + err.response?.data?.msg || "Failed to create treaty");
+    }
   };
 
   return (
@@ -35,7 +76,6 @@ const CreateTreaty = () => {
       {/* STEP 1 */}
       {step === 1 && (
         <div className="form">
-
           <div className="form-group">
             <label>Treaty Name</label>
             <input
@@ -48,30 +88,29 @@ const CreateTreaty = () => {
 
           <div className="form-group">
             <label>Treaty Type</label>
-            <select
-              name="treatyType"
-              value={form.treatyType}
-              onChange={handleChange}
-            >
+            <select name="treatyType" value={form.treatyType} onChange={handleChange}>
               <option value="">Select Type</option>
               <option value="QUOTA_SHARE">Quota Share</option>
               <option value="SURPLUS">Surplus</option>
-              <option value="STOP_LOSS">Stop Loss</option>
             </select>
           </div>
 
           <div className="form-group">
-            <label>Reinsurer Name</label>
-            <input
-              type="text"
-              name="reinsurer"
-              value={form.reinsurer}
-              onChange={handleChange}
-            />
+            <label>Reinsurer</label>
+            <select name="reinsurerCode" value={form.reinsurerCode} onChange={handleChange}>
+              <option value="">Select Reinsurer</option>
+              {reinsurers.map((r) => (
+                <option key={r._id} value={r.code}>
+                  {r.name} ({r.code})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="form-buttons">
-          <button className="btn-next" onClick={() => setStep(2)}>Next</button>
+            <button className="btn-next" onClick={() => setStep(2)}>
+              Next
+            </button>
           </div>
         </div>
       )}
@@ -79,50 +118,50 @@ const CreateTreaty = () => {
       {/* STEP 2 */}
       {step === 2 && (
         <div className="form">
+          {form.treatyType === "QUOTA_SHARE" && (
+            <div className="form-group">
+              <label>Share Percentage (%)</label>
+              <input
+                type="number"
+                name="sharePercentage"
+                value={form.sharePercentage}
+                onChange={handleChange}
+              />
+            </div>
+          )}
+
+          {form.treatyType === "SURPLUS" && (
+            <>
+              <div className="form-group">
+                <label>Retention Limit</label>
+                <input
+                  type="number"
+                  name="retentionLimit"
+                  value={form.retentionLimit}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Treaty Limit</label>
+                <input
+                  type="number"
+                  name="treatyLimit"
+                  value={form.treatyLimit}
+                  onChange={handleChange}
+                />
+              </div>
+            </>
+          )}
 
           <div className="form-group">
-            <label>Share Percentage (%)</label>
+            <label>Applicable LOB (comma separated)</label>
             <input
-              type="number"
-              name="sharePercentage"
-              value={form.sharePercentage}
+              type="text"
+              name="applicableLOBs"
+              placeholder="HEALTH, MOTOR"
               onChange={handleChange}
             />
-          </div>
-
-          <div className="form-group">
-            <label>Retention Limit</label>
-            <input
-              type="number"
-              name="retentionLimit"
-              value={form.retentionLimit}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Treaty Limit</label>
-            <input
-              type="number"
-              name="treatyLimit"
-              value={form.treatyLimit}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Applicable LOB</label>
-            <select
-              name="lob"
-              value={form.lob}
-              onChange={handleChange}
-            >
-              <option value="">Select LOB</option>
-              <option value="HEALTH">Health</option>
-              <option value="MOTOR">Motor</option>
-              <option value="PROPERTY">Property</option>
-              <option value="LIFE">Life</option>
-            </select>
           </div>
 
           <div className="form-group">
@@ -161,15 +200,15 @@ const CreateTreaty = () => {
       {step === 3 && (
         <div className="review">
           <h3>Review Treaty Details</h3>
-
           <pre>{JSON.stringify(form, null, 2)}</pre>
 
           <div className="review-buttons">
             <button className="btn-back" onClick={() => setStep(2)}>
               Back
             </button>
-            <button className="btn-draft">Save as Draft</button>
-            <button className="btn-submit">Submit Treaty</button>
+            <button className="btn-submit" onClick={submitTreaty}>
+              Submit Treaty
+            </button>
           </div>
         </div>
       )}

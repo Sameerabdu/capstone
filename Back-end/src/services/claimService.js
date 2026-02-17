@@ -1,4 +1,5 @@
 import Claim from "../models/claims.js"
+import Policy from "../models/policy.js";
 import { generateClaimNumber } from "../utils/utils.js";
 
 // Simple fraud rule → large claims get flagged
@@ -6,19 +7,34 @@ const checkFraud = (amount) => amount > 5000000;
 
 export default {
   async submit(data, userId) {
-    const claimNumber = generateClaimNumber();
-    const fraudFlag = checkFraud(data.claimAmount);
+  let policyId = data.policyId;
 
-    const claim = new Claim({
-      ...data,
-      claimNumber,
-      fraudFlag,
-      handledBy: userId,
-    });
+  // If policyNumber is sent, convert it to policyId
+  if (!policyId && data.policyNumber) {
+    const policy = await Policy.findOne({ policyNumber: data.policyNumber });
+    if (!policy) throw new Error("Invalid policy number");
+    policyId = policy._id;
+  }
 
-    await claim.save();
-    return claim;
-  },
+  if (!policyId) {
+    throw new Error("policyId or policyNumber is required");
+  }
+
+  const claimNumber = generateClaimNumber();
+  const fraudFlag = checkFraud(data.claimAmount);
+
+  const claim = new Claim({
+    ...data,
+    policyId,          
+    claimNumber,
+    fraudFlag,
+    handledBy: userId,
+  });
+
+  await claim.save();
+  return claim;
+}
+,
 
   async list() {
     return await Claim.find().populate("policyId");

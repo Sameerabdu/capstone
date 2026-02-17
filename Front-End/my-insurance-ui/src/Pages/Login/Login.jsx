@@ -1,42 +1,51 @@
-import React, { useState } from "react";
+import React, { useContext, useState } from "react";
 import "./Login.css";
 import api from "../../api/api";
 import { useNavigate } from "react-router-dom";
+import { AuthContext } from "../../auth/authContext";
 
-
-
-function LoginScreen({onLogin}){
-    const navigate = useNavigate()
-    const [email, setEmail] = useState("");
+function LoginScreen() {
+    const { login } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState(""); 
+  const [loading, setLoading] = useState(false); 
 
- 
-
-   const handleSubmit = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // setError("");
+    setError("");
 
-    try{
-       const res = await api.post("/auth/login", { email, password });
-       console.log(res.data)
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-    //   navigate("/")
-    onLogin()
    
-        navigate(`/${res.data.user.role.toLowerCase()}/dashboard`)
-    
-
-    
-    } catch(err) {
-      console.log("Invalid Credentials");
+    if (!email || !password) {
+      setError("Please enter both email and password.");
+      return;
     }
-   
+
+    setLoading(true);
+
+    try {
+      const res = await api.post("/auth/login", { email, password });
+      login(res.data.user, res.data.token)
+      navigate(`/${res.data.user.role.toLowerCase()}/dashboard`);
+    } catch (err) {
+      console.error(err);
+       const msg =
+        err.response?.data?.msg ||
+        err.response?.data?.message ||
+        "Invalid email or password.";
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
   };
- return (
+
+  return (
     <div className="login-container">
       <div className="login-box">
         <h2>Login</h2>
+
+        {error && <div className="error-message">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="input-group">
@@ -61,8 +70,8 @@ function LoginScreen({onLogin}){
             />
           </div>
 
-          <button type="submit" className="login-btn">
-            Login
+          <button type="submit" className="login-btn" disabled={loading}>
+            {loading ? "Logging in..." : "Login"}
           </button>
         </form>
       </div>
@@ -70,5 +79,4 @@ function LoginScreen({onLogin}){
   );
 }
 
-
-export default LoginScreen
+export default LoginScreen;

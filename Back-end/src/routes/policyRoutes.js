@@ -33,7 +33,7 @@ router.put(
   updatePolicy
 );
 
-// APPROVE — Admin only
+// APPROVE — 
 router.post(
   "/:id/approve",
   allowRoles("UNDERWRITER","ADMIN"),
