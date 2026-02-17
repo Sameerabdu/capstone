@@ -1,0 +1,31 @@
+.sidebar {
+    width: 230px;
+    background:#1a237e ;
+    color:#fff;
+    padding: 20px;
+      height: 100vh; 
+}
+
+.sidebar-title{
+font-size: 20px;
+margin-bottom: 25px;
+}
+
+.menu-list{
+list-style: none;
+padding: 0;
+}
+
+.menu-item{
+   display: block; 
+   padding: 12px;
+color:#fff;
+text-decoration: none;
+border-radius:6px ;
+}
+
+
+.menu-item:hover,
+.menu-item.active{
+background: #3949ab;
+}
